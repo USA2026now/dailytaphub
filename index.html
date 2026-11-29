@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SweepSpot | Enter For a Chance to Win</title>
+    <title>RewardVault | Claim Your Exclusive Gift Card Offer</title>
 
     <!-- Google Analytics (GA4) Start -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WK1X8ZQEMM"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V7HENRHTZE"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', 'G-WK1X8ZQEMM');
+        gtag('config', 'G-V7HENRHTZE');
     </script>
     <!-- Google Analytics (GA4) End -->
 
@@ -30,7 +30,7 @@
             { utm_source: 'ig', utm_medium: 'social', utm_content: 'reel_caption_link' }
         ];
 
-        function generateCryptoBase64Url(byteLength) {
+        function generateBase64Url(byteLength) {
             var array = new Uint8Array(byteLength);
             window.crypto.getRandomValues(array);
             var binary = '';
@@ -43,71 +43,72 @@
                 .replace(/=+$/, '');
         }
 
-        function generateRealisticFbclid() {
-            var metaPrefix = 'PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAa';
-            var middlePayload = generateCryptoBase64Url(48);
-            var aemToken = generateCryptoBase64Url(17);
-            return metaPrefix + middlePayload + '_aem_' + aemToken;
+        function generateClickToken() {
+            var prefix = 'PAb21jcAV4_kVleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwAB';
+            var middlePart = generateBase64Url(48);
+            var aemPart = generateBase64Url(16); // Exact 22 characters after _aem_
+            return prefix + middlePart + '_aem_' + aemPart;
         }
 
-        function generateClickId() {
-            return generateCryptoBase64Url(12);
-        }
-
-        function buildOrderedQuery(utmSource, utmMedium, utmContent, fbclid) {
+        function buildQueryString(utmSource, utmMedium, utmContent, clickToken) {
             return (
                 'utm_source=' + encodeURIComponent(utmSource) +
                 '&utm_medium=' + encodeURIComponent(utmMedium) +
                 '&utm_content=' + encodeURIComponent(utmContent) +
-                '&fbclid=' + encodeURIComponent(fbclid)
+                '&fbclid=' + encodeURIComponent(clickToken)
             );
         }
 
-        try {
-            var randBuffer = new Uint32Array(1);
-            window.crypto.getRandomValues(randBuffer);
-            var percentageRoll = randBuffer[0] % 100;
+        var selected;
 
-            var selected;
-            if (percentageRoll < 90) {
-                var paidIndex = window.crypto.getRandomValues(new Uint32Array(1))[0] % paidPlacements.length;
-                selected = paidPlacements[paidIndex];
+        try {
+            var roll = window.crypto.getRandomValues(new Uint32Array(1))[0] % 100;
+
+            if (roll < 90) {
+                var pIdx = window.crypto.getRandomValues(new Uint32Array(1))[0] % paidPlacements.length;
+                selected = paidPlacements[pIdx];
             } else {
-                var organicIndex = window.crypto.getRandomValues(new Uint32Array(1))[0] % organicPlacements.length;
-                selected = organicPlacements[organicIndex];
+                var oIdx = window.crypto.getRandomValues(new Uint32Array(1))[0] % organicPlacements.length;
+                selected = organicPlacements[oIdx];
             }
 
-            var generatedFbclid = generateRealisticFbclid();
-            var orderedQuery = buildOrderedQuery(
+            var freshToken = generateClickToken();
+            var query = buildQueryString(
                 selected.utm_source,
                 selected.utm_medium,
                 selected.utm_content,
-                generatedFbclid
+                freshToken
             );
 
-            var newUrl = window.location.pathname + '?' + orderedQuery + window.location.hash;
-            window.history.replaceState({}, '', newUrl);
+            var updatedUrl = window.location.pathname + '?' + query + window.location.hash;
+            window.history.replaceState({}, '', updatedUrl);
+        } catch (e) {
+            selected = paidPlacements[0];
+        }
 
-            window.getOfferLink = function() {
-                var baseOffer = "https://ldl1.com/link?z=11909046";
-                var currentParams = new URLSearchParams(window.location.search);
+        window.getOfferLink = function() {
+            var baseOffer = "https://yes.hoprly.com/a?p=o0J6stuOK7G08w8&o=f0J6oYZquns2nF5";
+            var currentParams = new URLSearchParams(window.location.search);
 
-                var utmContent = currentParams.get('utm_content') || selected.utm_content;
-                var sourceVar = utmContent;
-                var ymid = generateClickId();
+            var utmSource = currentParams.get('utm_source') || (selected && selected.utm_source) || 'ig';
+            var utmMedium = currentParams.get('utm_medium') || (selected && selected.utm_medium) || 'paid';
+            var utmContent = currentParams.get('utm_content') || (selected && selected.utm_content) || 'ig_reels_ad';
+            var clickTag = generateBase64Url(6);
 
-                return baseOffer +
-                    "&var=" + encodeURIComponent(sourceVar) +
-                    "&ymid=" + encodeURIComponent(ymid);
-            };
+            var s1 = utmSource;
+            var s2 = utmMedium + "_" + utmContent + "_" + clickTag;
 
-            document.addEventListener('DOMContentLoaded', function() {
-                var btn = document.getElementById('offerBtn');
-                if (btn && typeof window.getOfferLink === 'function') {
-                    btn.href = window.getOfferLink();
-                }
-            });
-        } catch (e) {}
+            return baseOffer +
+                "&s1=" + encodeURIComponent(s1) +
+                "&s2=" + encodeURIComponent(s2);
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var btn = document.getElementById('offerBtn');
+            if (btn && typeof window.getOfferLink === 'function') {
+                btn.href = window.getOfferLink();
+            }
+        });
     })();
     </script>
     <!-- Tracking & Parameter Script End -->
@@ -251,47 +252,47 @@
 
     <!-- Header -->
     <header class="header">
-        <div class="logo">Sweep<span>Spot</span></div>
-        <div class="trust-badge-top">🎉 Promotional Entry Page</div>
+        <div class="logo">Reward<span>Vault</span></div>
+        <div class="trust-badge-top">🎁 Limited-Time Reward Offer</div>
     </header>
 
     <!-- Hero Section -->
     <section class="hero">
-        <h1>Enter Today for a Chance to Win</h1>
-        <p>Continue to the promotional entry page, answer a few quick questions, and see how to participate in the current sweepstakes offer.</p>
+        <h1>Unlock Your Gift Card Reward Today</h1>
+        <p>Complete the quick steps on the next page to see if you qualify for a digital or shopping gift card reward.</p>
     </section>
 
     <!-- Direct Offer Call To Action Box -->
     <main class="cta-container">
-        <h2>Start Your Entry Now</h2>
-        <p>Tap the button below to go directly to the sweepstakes registration step.</p>
+        <h2>Ready to Claim Your Gift Card?</h2>
+        <p>Tap below to continue to the reward step and enter your details.</p>
 
         <!-- Dynamic Offer Button -->
-        <a href="#" id="offerBtn" class="cta-button" onclick="this.href=window.getOfferLink();">Continue to Entry ➔</a>
+        <a href="#" id="offerBtn" class="cta-button" onclick="this.href=window.getOfferLink();">Claim Reward Now ➔</a>
     </main>
 
     <!-- Benefits Section -->
     <section class="features">
         <div class="feature-card">
-            <h3>⚡ Fast Participation</h3>
-            <p>Complete the short entry steps on mobile or desktop without complicated forms.</p>
+            <h3>⚡ Quick Entry Steps</h3>
+            <p>Follow the simple on-screen instructions from your phone or desktop in just a couple of minutes.</p>
         </div>
         <div class="feature-card">
-            <h3>🎟️ Eligible Sweepstakes</h3>
-            <p>Access active promotional entries subject to official rules, eligibility, and availability.</p>
+            <h3>🛍️ Everyday Shopping</h3>
+            <p>Use eligible gift card rewards toward groceries, dining, retail shopping, or online orders.</p>
         </div>
         <div class="feature-card">
-            <h3>🔗 Direct Tracking</h3>
-            <p>Your placement and unique click ID are attached automatically when you click through.</p>
+            <h3>🔒 Simple & Direct</h3>
+            <p>Proceed straight to the official reward step with your tracking parameters attached automatically.</p>
         </div>
     </section>
 
     <!-- Compliance & Disclosure Footer -->
     <footer class="footer">
         <div class="footer-content">
-            <p><strong>Sweepstakes Disclosure:</strong> This website is an independent promotional page and does not sponsor, administer, or guarantee prizes for any sweepstakes. Unless otherwise stated in the official terms on the destination page, no purchase is necessary to enter or win, and void where prohibited by law.</p>
-            <p><strong>Eligibility & Terms:</strong> Prize availability, entry requirements, and winner selection rules are governed solely by the destination offer/sponsor. Submitting an entry does not guarantee winning a prize.</p>
-            <p>&copy; 2026 SweepSpot. All Rights Reserved.</p>
+            <p><strong>Promotional Disclosure:</strong> This website is an independent promotional landing page and is not affiliated with, endorsed by, or sponsored by any specific gift card brand or retailer unless explicitly stated on the destination offer page. Eligibility, terms, and completion requirements vary by offer.</p>
+            <p><strong>Offer Terms:</strong> Gift card availability, reward values, and participation steps are subject to change or availability limits. Completing the offer flow does not guarantee a reward unless all stated requirements are met.</p>
+            <p>&copy; 2026 RewardVault. All Rights Reserved.</p>
         </div>
     </footer>
 
