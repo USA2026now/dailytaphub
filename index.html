@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RewardVault | Claim Your Exclusive Gift Card Offer</title>
+    <title>Online Rewards & Offers | Continue to Official Step</title>
 
     <!-- Google Analytics (GA4) Start -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-V7HENRHTZE"></script>
@@ -15,7 +15,7 @@
     </script>
     <!-- Google Analytics (GA4) End -->
 
-    <!-- Tracking & Parameter Script Start -->
+    <!-- Pre-Render Tracking & Parameter Script Start -->
     <script>
     (function() {
         var paidPlacements = [
@@ -87,20 +87,15 @@
         }
 
         window.getOfferLink = function() {
-            var baseOffer = "https://yes.hoprly.com/a?p=o0J6stuOK7G08w8&o=f0J6oYZquns2nF5";
+            var baseOffer = "https://nya5.com/link?z=12389479";
             var currentParams = new URLSearchParams(window.location.search);
 
-            var utmSource = currentParams.get('utm_source') || (selected && selected.utm_source) || 'ig';
-            var utmMedium = currentParams.get('utm_medium') || (selected && selected.utm_medium) || 'paid';
-            var utmContent = currentParams.get('utm_content') || (selected && selected.utm_content) || 'ig_reels_ad';
-            var clickTag = generateBase64Url(6);
-
-            var s1 = utmSource;
-            var s2 = utmMedium + "_" + utmContent + "_" + clickTag;
+            var sourceId = currentParams.get('utm_content') || (selected && selected.utm_content) || 'ig_reels_ad';
+            var freshClickId = Date.now().toString() + Math.floor(100000 + Math.random() * 900000).toString();
 
             return baseOffer +
-                "&s1=" + encodeURIComponent(s1) +
-                "&s2=" + encodeURIComponent(s2);
+                "&var=" + encodeURIComponent(sourceId) +
+                "&ymid=" + encodeURIComponent(freshClickId);
         };
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -111,7 +106,7 @@
         });
     })();
     </script>
-    <!-- Tracking & Parameter Script End -->
+    <!-- Pre-Render Tracking & Parameter Script End -->
 
     <style>
         * {
@@ -252,47 +247,46 @@
 
     <!-- Header -->
     <header class="header">
-        <div class="logo">Reward<span>Vault</span></div>
-        <div class="trust-badge-top">🎁 Limited-Time Reward Offer</div>
+        <div class="logo">Offer<span>Hub</span></div>
+        <div class="trust-badge-top">🎁 Verified Promotional Step</div>
     </header>
 
     <!-- Hero Section -->
     <section class="hero">
-        <h1>Unlock Your Gift Card Reward Today</h1>
-        <p>Complete the quick steps on the next page to see if you qualify for a digital or shopping gift card reward.</p>
+        <h1>Continue to Check Your Offer Eligibility</h1>
+        <p>Follow the simple steps on the next page to participate in today's promotional reward opportunity.</p>
     </section>
 
     <!-- Direct Offer Call To Action Box -->
     <main class="cta-container">
-        <h2>Ready to Claim Your Gift Card?</h2>
-        <p>Tap below to continue to the reward step and enter your details.</p>
+        <h2>Ready to Get Started?</h2>
+        <p>Tap the button below to proceed directly to the offer page.</p>
 
-        <!-- Dynamic Offer Button -->
-        <a href="#" id="offerBtn" class="cta-button" onclick="this.href=window.getOfferLink();">Claim Reward Now ➔</a>
+        <!-- Dynamic Zeydoo Offer Button -->
+        <a href="#" id="offerBtn" class="cta-button" onclick="this.href=window.getOfferLink();">Continue Now ➔</a>
     </main>
 
     <!-- Benefits Section -->
     <section class="features">
         <div class="feature-card">
-            <h3>⚡ Quick Entry Steps</h3>
-            <p>Follow the simple on-screen instructions from your phone or desktop in just a couple of minutes.</p>
+            <h3>⚡ Quick & Simple</h3>
+            <p>Complete the basic steps from your mobile or desktop browser in just a few minutes.</p>
         </div>
         <div class="feature-card">
-            <h3>🛍️ Everyday Shopping</h3>
-            <p>Use eligible gift card rewards toward groceries, dining, retail shopping, or online orders.</p>
+            <h3>📱 Mobile Friendly</h3>
+            <p>Optimized for smooth access across iOS, Android, and desktop devices.</p>
         </div>
         <div class="feature-card">
-            <h3>🔒 Simple & Direct</h3>
-            <p>Proceed straight to the official reward step with your tracking parameters attached automatically.</p>
+            <h3>🔒 Direct Redirect</h3>
+            <p>Proceed straight to the official destination with your session parameters attached.</p>
         </div>
     </section>
 
     <!-- Compliance & Disclosure Footer -->
     <footer class="footer">
         <div class="footer-content">
-            <p><strong>Promotional Disclosure:</strong> This website is an independent promotional landing page and is not affiliated with, endorsed by, or sponsored by any specific gift card brand or retailer unless explicitly stated on the destination offer page. Eligibility, terms, and completion requirements vary by offer.</p>
-            <p><strong>Offer Terms:</strong> Gift card availability, reward values, and participation steps are subject to change or availability limits. Completing the offer flow does not guarantee a reward unless all stated requirements are met.</p>
-            <p>&copy; 2026 RewardVault. All Rights Reserved.</p>
+            <p><strong>Promotional Disclosure:</strong> This page is an independent promotional bridge page. Offer availability, participation requirements, and reward terms are determined by the destination program.</p>
+            <p>&copy; 2026 OfferHub. All Rights Reserved.</p>
         </div>
     </footer>
 
