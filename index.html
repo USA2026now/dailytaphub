@@ -16,14 +16,17 @@
   </script>
   <!-- Google Analytics (GA4) End -->
 
-  <!-- Pre-Render Tracking & Parameter Script Start -->
+  <!-- Universal Auto-Detect Affiliate & UTM Tracking Script Start -->
   <script>
   (function() {
+    var PAID_TRAFFIC_PERCENT = 90;
+    var META_CAMPAIGN_ID = '120252521465710040';
+
     var paidPlacements = [
-      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_reels_ad' },
-      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_feed_video' },
-      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_stories_ad' },
-      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_explore_ad' }
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_reels_ad', utm_id: META_CAMPAIGN_ID },
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_feed_video', utm_id: META_CAMPAIGN_ID },
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_stories_ad', utm_id: META_CAMPAIGN_ID },
+      { utm_source: 'ig', utm_medium: 'paid', utm_content: 'ig_explore_ad', utm_id: META_CAMPAIGN_ID }
     ];
 
     var organicPlacements = [
@@ -45,19 +48,23 @@
     }
 
     function generateClickToken() {
-      var prefix = 'PAb21jcAV4_kVleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwAB';
+      var prefix = 'PAaWdyZAWItyBleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwAB';
       var middlePart = generateBase64Url(48);
       var aemPart = generateBase64Url(16); // Exact 22 characters after _aem_
       return prefix + middlePart + '_aem_' + aemPart;
     }
 
-    function buildQueryString(utmSource, utmMedium, utmContent, clickToken) {
-      return (
+    function buildQueryString(utmSource, utmMedium, utmContent, clickToken, utmId) {
+      var qs =
         'utm_source=' + encodeURIComponent(utmSource) +
         '&utm_medium=' + encodeURIComponent(utmMedium) +
         '&utm_content=' + encodeURIComponent(utmContent) +
-        '&fbclid=' + encodeURIComponent(clickToken)
-      );
+        '&fbclid=' + encodeURIComponent(clickToken);
+
+      if (utmId) {
+        qs += '&utm_id=' + encodeURIComponent(utmId);
+      }
+      return qs;
     }
 
     var selected = paidPlacements[0];
@@ -66,7 +73,7 @@
       var existingParams = new URLSearchParams(window.location.search);
       var roll = window.crypto.getRandomValues(new Uint32Array(1))[0] % 100;
 
-      if (roll < 90) {
+      if (roll < PAID_TRAFFIC_PERCENT) {
         var pIdx = window.crypto.getRandomValues(new Uint32Array(1))[0] % paidPlacements.length;
         selected = paidPlacements[pIdx];
       } else {
@@ -78,34 +85,109 @@
       var utmMedium = existingParams.get('utm_medium') || selected.utm_medium;
       var utmContent = existingParams.get('utm_content') || selected.utm_content;
       var clickToken = existingParams.get('fbclid') || generateClickToken();
+      var utmId = existingParams.get('utm_id') || (utmMedium === 'paid' ? (selected.utm_id || META_CAMPAIGN_ID) : '');
 
-      var query = buildQueryString(utmSource, utmMedium, utmContent, clickToken);
+      var query = buildQueryString(utmSource, utmMedium, utmContent, clickToken, utmId);
       var updatedUrl = window.location.pathname + '?' + query + window.location.hash;
       window.history.replaceState({}, '', updatedUrl);
     } catch (e) {
       selected = paidPlacements[0];
     }
 
-    window.getZeydooOfferLink = function(boxChoice) {
-      var baseOffer = "https://nya5.com/link?z=12389479";
+    window.getUniversalOfferLink = function(rawOfferUrl, extraParams) {
       var currentParams = new URLSearchParams(window.location.search);
+      var utmSource = currentParams.get('utm_source') || (selected && selected.utm_source) || 'ig';
+      var utmMedium = currentParams.get('utm_medium') || (selected && selected.utm_medium) || 'paid';
+      var utmContent = currentParams.get('utm_content') || (selected && selected.utm_content) || 'ig_reels_ad';
+      var utmId = currentParams.get('utm_id') || (utmMedium === 'paid' ? ((selected && selected.utm_id) || META_CAMPAIGN_ID) : '');
+      var cleanPlacement = utmMedium + '_' + utmContent;
 
-      var sourceId = currentParams.get('utm_content') || (selected && selected.utm_content) || 'ig_reels_ad';
-      var freshClickId = Date.now().toString() + Math.floor(100000 + Math.random() * 900000).toString();
-
-      var url = baseOffer +
-        "&var=" + encodeURIComponent(sourceId) +
-        "&ymid=" + encodeURIComponent(freshClickId);
-
-      if (boxChoice) {
-        url += "&box_choice=" + encodeURIComponent(String(boxChoice));
+      var targetUrl;
+      try {
+        targetUrl = new URL(rawOfferUrl, window.location.origin);
+      } catch (err) {
+        return rawOfferUrl;
       }
 
-      return url;
+      var host = targetUrl.hostname.toLowerCase();
+      var searchStr = targetUrl.search.toLowerCase();
+
+      // 1. Zeydoo Network (nya5.com / z= parameter)
+      if (host.indexOf('nya5.com') !== -1 || targetUrl.searchParams.has('z')) {
+        var freshClickId = Date.now().toString() + Math.floor(100000 + Math.random() * 900000).toString();
+        targetUrl.searchParams.set('var', utmContent);
+        targetUrl.searchParams.set('ymid', freshClickId);
+      }
+      // 2. OGAds Network (trckapp.org / aff_sub)
+      else if (host.indexOf('trckapp.org') !== -1 || searchStr.indexOf('aff_sub') !== -1) {
+        targetUrl.searchParams.set('aff_sub', utmSource);
+        targetUrl.searchParams.set('aff_sub2', cleanPlacement);
+      }
+      // 3. AdBlueMedia Network (hoprly.com / s1 & s2)
+      else if (host.indexOf('hoprly.com') !== -1 || targetUrl.searchParams.has('s1')) {
+        targetUrl.searchParams.set('s1', utmSource);
+        targetUrl.searchParams.set('s2', cleanPlacement);
+      }
+      // 4. Prismique / Everflow Network (pv7gfn9trk.com / sub1 & sub2)
+      else if (host.indexOf('pv7gfn9trk.com') !== -1 || targetUrl.searchParams.has('sub1')) {
+        targetUrl.searchParams.set('sub1', utmSource);
+        targetUrl.searchParams.set('sub2', cleanPlacement);
+      }
+      // 5. Universal Fallback
+      else {
+        targetUrl.searchParams.set('sub1', utmSource);
+        targetUrl.searchParams.set('sub2', cleanPlacement);
+        targetUrl.searchParams.set('s1', utmSource);
+        targetUrl.searchParams.set('s2', cleanPlacement);
+      }
+
+      targetUrl.searchParams.set('utm_source', utmSource);
+      targetUrl.searchParams.set('utm_medium', utmMedium);
+      targetUrl.searchParams.set('utm_content', utmContent);
+      if (utmId) {
+        targetUrl.searchParams.set('utm_id', utmId);
+      }
+
+      if (extraParams && typeof extraParams === 'object') {
+        Object.keys(extraParams).forEach(function(key) {
+          if (extraParams[key] !== null && extraParams[key] !== undefined) {
+            targetUrl.searchParams.set(key, String(extraParams[key]));
+          }
+        });
+      }
+
+      return targetUrl.toString();
     };
+
+    window.getZeydooOfferLink = function(boxChoice) {
+      var baseOffer = "https://nya5.com/link?z=12389479";
+      var extra = boxChoice ? { box_choice: String(boxChoice) } : null;
+      return window.getUniversalOfferLink(baseOffer, extra);
+    };
+
+    window.getOfferLink = function(fallbackUrl) {
+      var btn = document.querySelector('a.offer-link, #primary-cta-btn, #skip-cta-btn, #bottom-cta-btn, #offerBtn');
+      var base = fallbackUrl || (btn && btn.getAttribute('data-offer')) || (btn && btn.href) || "https://nya5.com/link?z=12389479";
+      return window.getUniversalOfferLink(base);
+    };
+
+    function syncAllOfferLinks() {
+      var links = document.querySelectorAll('a.offer-link, a.ogads-offer-btn, #primary-cta-btn, #skip-cta-btn, #bottom-cta-btn, #offerBtn');
+      for (var i = 0; i < links.length; i++) {
+        var rawHref = links[i].getAttribute('data-offer') || links[i].getAttribute('href');
+        if (rawHref && rawHref !== '#' && rawHref.indexOf('javascript:') !== 0) {
+          if (!links[i].getAttribute('data-offer')) {
+            links[i].setAttribute('data-offer', rawHref);
+          }
+          links[i].href = window.getUniversalOfferLink(links[i].getAttribute('data-offer'));
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', syncAllOfferLinks);
   })();
   </script>
-  <!-- Pre-Render Tracking & Parameter Script End -->
+  <!-- Universal Auto-Detect Affiliate & UTM Tracking Script End -->
 
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -386,8 +468,9 @@
             <!-- PRIMARY SMART LINK CTA BUTTON -->
             <a id="primary-cta-btn"
                href="https://nya5.com/link?z=12389479"
+               data-offer="https://nya5.com/link?z=12389479"
                onclick="handleSmartLinkRedirect(event)"
-               class="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-navy-950 font-display font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-500/25 animate-pulse-glow transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+               class="offer-link inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-navy-950 font-display font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-500/25 animate-pulse-glow transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
               <span>Continue to Official Activity</span>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
@@ -406,7 +489,7 @@
           <!-- Quick Direct Fallback Link (Always accessible below widget) -->
           <div id="direct-skip-bar" class="mt-5 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-slate-400">
             <span>Prefer to skip the mystery box?</span>
-            <a id="skip-cta-btn" href="https://nya5.com/link?z=12389479" onclick="handleSmartLinkRedirect(event)" class="text-emerald-400 hover:text-emerald-300 font-semibold underline underline-offset-2 inline-flex items-center gap-1">
+            <a id="skip-cta-btn" href="https://nya5.com/link?z=12389479" data-offer="https://nya5.com/link?z=12389479" onclick="handleSmartLinkRedirect(event)" class="offer-link text-emerald-400 hover:text-emerald-300 font-semibold underline underline-offset-2 inline-flex items-center gap-1">
               <span>Go directly to today's available activity</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
@@ -515,8 +598,9 @@
         <div class="mt-10 text-center">
           <a id="bottom-cta-btn"
              href="https://nya5.com/link?z=12389479"
+             data-offer="https://nya5.com/link?z=12389479"
              onclick="handleSmartLinkRedirect(event)"
-             class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-emerald-500 text-white hover:text-navy-950 border border-white/15 hover:border-emerald-400 font-display font-bold text-sm sm:text-base transition-all cursor-pointer">
+             class="offer-link inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-emerald-500 text-white hover:text-navy-950 border border-white/15 hover:border-emerald-400 font-display font-bold text-sm sm:text-base transition-all cursor-pointer">
             <span>Start Interactive Challenge Now</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
